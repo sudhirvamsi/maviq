@@ -3,13 +3,18 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/motion.dart';
 import '../../core/widgets/logo.dart';
+import '../assistant/assistant_provider.dart';
+import '../weather/weather_provider.dart';
+import '../weather/weather_texts.dart';
 
 /// Opening screen: the logo draws itself, one icon from each category swings out
-/// around it, then the app opens through a growing circle. A tap skips it.
+/// around it, then the app opens through a growing circle. A tap skips it. On the first visit it
+/// waits in between, says what the location is for, and asks for it.
 class SplashGate extends StatefulWidget {
   const SplashGate({super.key, required this.child});
   final Widget child;
@@ -24,12 +29,30 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
   late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
   bool _started = false;
 
+  /// The question about the location may come, or is on the screen.
+  bool _waiting = true, _asking = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    Motion.off(context) ? _c.value = 1 : _c.forward();
+    _run(context.read<WeatherProvider>(), still: Motion.off(context));
+  }
+
+  Future<void> _run(WeatherProvider weather, {required bool still}) async {
+    if (await weather.shouldAsk()) {
+      if (!mounted) return;
+      still ? _c.value = _build : await _c.animateTo(_build);
+      if (!mounted) return;
+      setState(() => _asking = true);
+      // Time to see the reason before Android's question covers part of it.
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      await weather.askOnce();
+    }
+    if (!mounted) return;
+    setState(() => _waiting = _asking = false);
+    still ? _c.value = 1 : _c.forward();
   }
 
   @override
@@ -58,7 +81,7 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
-                  if (_c.value < _exit) _c.forward(from: _exit);
+                  if (!_waiting && _c.value < _exit) _c.forward(from: _exit);
                 },
                 child: ClipPath(clipper: _HoleClipper(open), child: _scene(context)),
               ),
@@ -137,6 +160,7 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
                         textAlign: TextAlign.center,
                         style: text.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.85)),
                       ),
+                      if (_asking) _why(context),
                     ],
                   ),
                 ),
@@ -147,6 +171,23 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
       ),
     );
   }
+}
+
+Widget _why(BuildContext context) {
+  final language = context.read<AssistantProvider>().language;
+  return Directionality(
+    textDirection: language.rightToLeft ? TextDirection.rtl : TextDirection.ltr,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(28, 20, 28, 0),
+      child: Column(
+        children: [
+          const Icon(Icons.location_on_rounded, color: Colors.white, size: 30),
+          const SizedBox(height: 6),
+          Text(WeatherTexts(language).why, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white)),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Everything except a circle that grows from the middle.

@@ -159,7 +159,7 @@ html:not(.live) .stage ul>li{width:100%;max-width:520px;flex-direction:row;text-
 <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10 5.300A10 10 0 0 1 22 12a14 14 0 0 1-2.500 3.300M6.500 7A14 14 0 0 0 2 12a10.500 10.500 0 0 0 14.500 5.500M10 10a3 3 0 0 0 4 4"/></svg><h3>Hidden from others</h3><p>Screenshots and screen recording are blocked across the app.</p></li></ul></section>
 <section class="policy" id="privacy"><h2 class="two">MAVIQ Privacy Policy</h2><div class="panel">
 <p class="date">Effective 2 January 2027</p>
-<div class="short"><p><strong>In short:</strong> everything you enter stays on your phone. The app has no account, no ads and no tracking. It uses the internet only to show the map and place names of walks you record, to find hospitals near you when you ask for them, and to ask Google Play whether a newer version is available. The developer never receives your data.</p></div>
+<div class="short"><p><strong>In short:</strong> everything you enter stays on your phone. The app has no account, no ads and no tracking. It uses the internet only to show the map and place names of walks you record, to find hospitals near you when you ask for them, to show the weather where you are if you agree, and to ask Google Play whether a newer version is available. The developer never receives your data.</p></div>
 
 <p>This policy covers the MAVIQ app for Android (com.maviq.app), published by the developer sudhirvamsi.</p>
 
@@ -172,7 +172,7 @@ html:not(.live) .stage ul>li{width:100%;max-width:520px;flex-direction:row;text-
 <li>Health records: water, weight, BMI and step counts.</li>
 <li>Walks you start with the Start button: time, steps and, if you allow location, where the walk started and ended and the route between.</li>
 </ul>
-<p>This data is used only to show you the app's features. It is not sent to the developer. It is not sent to anyone else either, except as described under Walk maps and Hospital Finder.</p>
+<p>This data is used only to show you the app's features. It is not sent to the developer. It is not sent to anyone else either, except as described under Walk maps, Hospital Finder and Weather.</p>
 
 <h3>Bank and payment messages (optional)</h3>
 <p>This is off until you agree in the app and also allow notification access in Android settings. The app does not ask for SMS permission.</p>
@@ -188,7 +188,7 @@ html:not(.live) .stage ul>li{width:100%;max-width:520px;flex-direction:row;text-
 <h3>Walk maps (optional)</h3>
 <ul>
 <li>The app explains this and asks for location the first time you tap Start walk. You can refuse and still record walks, without a map.</li>
-<li>From when you tap Start walk until you pause or end the walk, the app records your route, also while the screen is off or another app is open. A notification is shown for as long as this goes on. Apart from the Hospital Finder below, your location is not read at any other time.</li>
+<li>From when you tap Start walk until you pause or end the walk, the app records your route, also while the screen is off or another app is open. A notification is shown for as long as this goes on. Apart from the Hospital Finder and Weather below, your location is not read at any other time.</li>
 <li>The route is kept on your phone. It is not sent to the developer.</li>
 <li>When you open a walk, map pictures of the area shown are downloaded from OpenStreetMap. Its servers receive your IP address and which map area was requested, under the <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation privacy policy</a>. Downloaded pictures are kept in the app's cache.</li>
 <li>To show place names, the start and end points are sent to the address service built into your phone, usually Google's, under that provider's own policy.</li>
@@ -206,6 +206,15 @@ html:not(.live) .stage ul>li{width:100%;max-width:520px;flex-direction:row;text-
 <li>The list comes from OpenStreetMap and may be incomplete. It is not medical advice. In an emergency call 112 or 108.</li>
 </ul>
 
+<h3>Weather (optional)</h3>
+<ul>
+<li>The app explains this and asks for your location once, on its opening screen, or later on the weather screen. You can refuse; no weather is shown then, and everything else works.</li>
+<li>Your location, rounded to about 1 km, is sent to the weather service <a href="https://open-meteo.com/en/terms">Open-Meteo</a>, which also receives your IP address. Your location is also sent to the address service built into your phone, usually Google's, for the name of the area.</li>
+<li>After you agree, this happens again when you open the app or the weather, at most every half hour, and never while the app is closed. To stop it, take away the location permission in Android settings.</li>
+<li>The last forecast is kept on your phone with its place.</li>
+<li>The tips for older people and children are general advice, not medical advice.</li>
+</ul>
+
 <h3>Permissions</h3>
 <ul>
 <li><strong>Notifications, alarms, vibration and start after reboot:</strong> to show the reminders you set and your budget alerts on time, and that a walk is being recorded.</li>
@@ -213,14 +222,14 @@ html:not(.live) .stage ul>li{width:100%;max-width:520px;flex-direction:row;text-
 <li><strong>Foreground service:</strong> to keep recording the route of a walk you started while the screen is off, and to keep a reminder ringing until you stop it.</li>
 <li><strong>Notification access:</strong> only for the optional bank messages feature above.</li>
 <li><strong>Physical activity:</strong> to count your steps.</li>
-<li><strong>Location:</strong> for walks you record (the start, the end and the route), and for the Hospital Finder and its language if you agree.</li>
-<li><strong>Internet:</strong> only for walk maps, place names, the hospital search and checking Google Play for a newer version.</li>
+<li><strong>Location:</strong> for walks you record (the start, the end and the route), and, if you agree, for the Hospital Finder, its language and the weather.</li>
+<li><strong>Internet:</strong> only for walk maps, place names, the hospital search, the weather and checking Google Play for a newer version.</li>
 <li><strong>Health Connect:</strong> only if you turn it on. The app reads your step count and never writes to Health Connect. This data is not used for advertising and is not shared.</li>
 <li><strong>Fingerprint or face:</strong> to unlock the app if you choose it. Android does the check; the app never sees your fingerprint or face.</li>
 </ul>
 
 <h3>Sharing</h3>
-<p>Apart from walk maps and the Hospital Finder, described above, data leaves the app only when you save or share a backup, an export or a report. The app or place you choose then handles that file under its own rules.</p>
+<p>Apart from walk maps, the Hospital Finder and the weather, described above, data leaves the app only when you save or share a backup, an export or a report. The app or place you choose then handles that file under its own rules.</p>
 
 <h3>Security</h3>
 <p>Data is kept in the app's private storage, which Android keeps apart from other apps. You can lock the app with a PIN, fingerprint or face. Screenshots and screen recording of the app are blocked. Full account and card numbers, expiry dates and CVCs are kept apart from the rest: they are encrypted with a key held in the Android Keystore, shown only after your fingerprint or screen lock, and never included in a backup or an export. The rest of the database and the backup files are not separately encrypted, so keep your phone locked and store backups somewhere safe.</p>

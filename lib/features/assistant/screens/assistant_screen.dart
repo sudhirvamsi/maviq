@@ -3,8 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/glass.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/worlds.dart';
 import '../assistant_provider.dart';
 import '../assistant_texts.dart';
 import '../models/assistant_state.dart';
@@ -134,21 +132,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     return AppPage(
       title: texts.page,
       actions: [
-        if (!choosing)
-          TextButton.icon(
-            onPressed: () => showGlassSheet<void>(
-              context: context,
-              builder: (context) => WorldTheme(
-                world: World.health,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                  child: LanguagePicker(onDone: () => Navigator.of(context).pop()),
-                ),
-              ),
-            ),
-            icon: const Icon(Icons.translate_rounded, size: 20),
-            label: Text(language.label),
-          ),
+        if (!choosing) const LanguageButton(),
       ],
       body: choosing
           ? const SingleChildScrollView(padding: EdgeInsets.fromLTRB(20, 16, 20, 24), child: LanguagePicker())

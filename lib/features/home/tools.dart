@@ -47,6 +47,7 @@ import '../walking/walking_provider.dart';
 import '../walking/walking_screen.dart';
 import '../water/water_provider.dart';
 import '../water/water_screen.dart';
+import '../weather/weather_screen.dart';
 import '../weight/weight_provider.dart';
 import '../weight/weight_screen.dart';
 
@@ -104,6 +105,7 @@ const _short = {
   'weight': 'Weight',
   'health_notes': 'Health Notes',
   'hospitals': 'Hospitals',
+  'weather': 'Weather',
   'emi': 'EMI',
   'gst': 'GST',
   'age': 'Age',
@@ -129,6 +131,7 @@ final List<AppTool> appTools = [
   AppTool('loans', 'Loan Details', ToolGroup.money, (_) => const LoansScreen(), keywords: 'emi bank debt'),
   AppTool('reports', 'Monthly Reports', ToolGroup.money, (_) => const ReportsScreen(), keywords: 'pdf chart summary'),
   AppTool('hospitals', 'Hospital Finder', ToolGroup.health, (_) => const AssistantScreen(), keywords: 'doctor clinic pain fever emergency ambulance government nearby near me aspatri'),
+  AppTool('weather', 'Weather', ToolGroup.health, (_) => const WeatherScreen(), keywords: 'rain sun heat hot cold temperature forecast climate elders children vathavaranam mausam'),
   AppTool('bmi', 'BMI Calculator', ToolGroup.health, (_) => const BmiScreen(), keywords: 'body mass index height'),
   AppTool('water', 'Water Intake', ToolGroup.health, (_) => const WaterScreen(), keywords: 'drink glass'),
   AppTool('walking', 'Walking Counter', ToolGroup.health, (_) => const WalkingScreen(), keywords: 'steps pedometer distance'),

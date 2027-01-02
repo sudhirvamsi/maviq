@@ -22,15 +22,16 @@ class TrackPoint {
 double metresBetween(Spot a, Spot b) => Geolocator.distanceBetween(a.lat, a.lng, b.lat, b.lng);
 
 /// Phone location and place names. Used only for walks started with the button,
-/// and for the hospital search once the user has agreed to it.
+/// and for the hospital search and the weather once the user has agreed to them.
 /// Replaceable in tests.
 class PlaceSource {
   Future<bool> hasPermission() async => _usable(await Geolocator.checkPermission());
 
-  /// Sends the user to system settings when Android will no longer ask.
-  Future<bool> requestPermission() async {
+  /// Sends the user to system settings when Android will no longer ask, unless
+  /// [settings] is false.
+  Future<bool> requestPermission({bool settings = true}) async {
     final p = await Geolocator.requestPermission();
-    if (p == LocationPermission.deniedForever) await Geolocator.openAppSettings();
+    if (settings && p == LocationPermission.deniedForever) await Geolocator.openAppSettings();
     return _usable(p);
   }
 

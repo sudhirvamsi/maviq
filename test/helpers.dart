@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:maviq/features/accounts/card_vault.dart';
 import 'package:maviq/features/assistant/services/hospital_service.dart';
 import 'package:maviq/features/detection/inbox.dart';
+import 'package:maviq/features/weather/weather.dart';
 import 'package:maviq/shared/services/app_lock.dart';
 import 'package:maviq/shared/services/app_services.dart';
 import 'package:maviq/shared/services/notification_service.dart';
@@ -68,7 +69,7 @@ class FakePlaces implements PlaceSource {
   Future<bool> hasPermission() async => allowed;
   int asked = 0;
   @override
-  Future<bool> requestPermission() async {
+  Future<bool> requestPermission({bool settings = true}) async {
     asked++;
     return allowed;
   }
@@ -171,6 +172,7 @@ Future<TestEnv> createEnv({Map<String, Object> prefs = const {'welcomed': true, 
     database: AppDatabase(path: '${dir.path}/test.db', factory: noIsolate ? databaseFactoryFfiNoIsolate : databaseFactoryFfi),
     prefs: await SharedPreferences.getInstance(),
     hospitals: HospitalService(await SharedPreferences.getInstance(), client: web ?? MockClient((_) async => http.Response('offline', 503))),
+    weatherService: WeatherService(client: web ?? MockClient((_) async => http.Response('offline', 503))),
     notifications: FakeNotifications(),
     sink: sink,
     stepSource: steps ?? FakeSteps(),

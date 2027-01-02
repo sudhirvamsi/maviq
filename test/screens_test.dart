@@ -7,6 +7,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:maviq/app.dart';
+import 'package:maviq/core/widgets/glass.dart';
+import 'package:maviq/features/assistant/widgets/finder_scene.dart';
 import 'package:maviq/features/splash/splash_screen.dart';
 import 'package:maviq/core/l10n/l10n.dart';
 import 'package:maviq/core/utils/dates.dart';
@@ -465,6 +467,62 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the hospital story plays, rests, and stands still without animations', (tester) async {
+    Widget scene({bool off = false}) => MediaQuery(
+      data: MediaQueryData(disableAnimations: off),
+      child: const Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(child: FinderScene()),
+      ),
+    );
+    await tester.pumpWidget(scene());
+    for (var i = 0; i < 80; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull, reason: '$i');
+    }
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse, reason: 'rests');
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.hasRunningAnimations, isTrue, reason: 'starts again');
+    await tester.pumpWidget(scene(off: true));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('the top of Home stays while the rest scrolls', (tester) async {
+    await start(tester, size: const Size(360, 700), data: false);
+    final search = tester.getTopLeft(find.byTooltip('Search all tools')), balance = tester.getTopLeft(find.text('Balance this month'));
+    await tester.drag(find.text('Balance this month'), const Offset(0, -60));
+    await settle(tester);
+    expect(tester.getTopLeft(find.byTooltip('Search all tools')), search);
+    expect(tester.getTopLeft(find.text('Balance this month')).dy, lessThan(balance.dy));
+    double glass() => tester.widget<TopGlass>(find.byType(TopGlass)).scrolled.value;
+    expect(glass(), 1, reason: 'matte glass over what scrolls beneath');
+    await tester.drag(find.text('Hospital Finder'), const Offset(0, 300));
+    await settle(tester);
+    expect(glass(), 0);
+  });
+
+  testWidgets('the balance on Home shows how much of the income is spent', (tester) async {
+    await start(tester, size: const Size(320, 800), text: 1.5, data: false);
+    expect(find.text('spent'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    final env = await start(tester, size: const Size(320, 800), text: 1.5, data: false);
+    final now = DateTime.now();
+    await tester.runAsync(() async {
+      for (final (income, amount) in [(true, 100000), (false, 25000)]) {
+        await env.services.transactions.save(MoneyTransaction(isIncome: income, amount: amount, category: income ? 'Salary' : 'Food', method: 'Cash', date: DateTime(now.year, now.month, now.day), createdAt: now));
+      }
+    });
+    await settle(tester);
+    expect(find.text('25%'), findsOneWidget);
+    expect(find.text('spent'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Add expense and Add income share one row on every width', (tester) async {
     for (final (width, text) in [(320.0, 1.5), (360.0, 1.0), (411.0, 1.3)]) {
       await start(tester, size: Size(width, 800), text: text, data: false);
@@ -666,6 +724,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text(title).hitTestable(), findsOneWidget, reason: query);
     }
+    await tester.tap(find.byTooltip('Clear'));
+    await settle(tester);
+    expect(find.text('To-do List').hitTestable(), findsOneWidget, reason: 'all tools again');
+    await tester.tap(find.text('Money').hitTestable().first);
+    await settle(tester);
+    expect(find.text('To-do List'), findsNothing);
+    expect(find.text('Income & Expenses').hitTestable(), findsOneWidget);
   });
 
   group('foldable', () {

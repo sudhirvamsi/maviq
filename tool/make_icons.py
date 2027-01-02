@@ -30,6 +30,7 @@ MONEY = {
 }
 HEALTH = {
     'hospitals': '<path d="M32 14.500a14.500 14.500 0 0 1 14.500 14.500c0 9.600-9.700 16.800-14.500 20.500-4.800-3.700-14.500-10.900-14.500-20.500A14.500 14.500 0 0 1 32 14.500z" fill="{m}"/><path d="M32 22.500v13M25.500 29h13" stroke="{a}" ' + S + '="4.600"/>',
+    'weather': '<circle cx="25" cy="25" r="7.500" fill="{a}"/><path d="M25 12.500v2.500M12.500 25H15M16.200 16.200l1.800 1.800M33.800 16.200L32 18" stroke="{a}" ' + S + '="2.800"/><path d="M24 46.500a7.500 7.500 0 0 1-.600-15 10.500 10.500 0 0 1 20-1.600A8.400 8.400 0 0 1 42.500 46.500z" fill="{m}"/>',
     'bmi': '<circle cx="32" cy="19.500" r="4.600" fill="{a}"/><path d="M21.500 28.500c7 2 14 2 21 0M32 30v8M27 47l5-9.500 5 9.500" stroke="{m}" ' + S + '="4.200"/>',
     'water': '<path d="M32 14.500c6.200 7.900 11.500 13.600 11.500 20.500a11.500 11.500 0 0 1-23 0c0-6.900 5.300-12.600 11.500-20.500z" fill="{m}"/><path d="M26 36a6 6 0 0 0 5.500 5.500" stroke="{a}" ' + S + '="2.800"/>',
     'walking': '<g fill="{m}"><ellipse cx="25.500" cy="24.500" rx="5" ry="7.500" transform="rotate(-8 25.500 24.500)"/><ellipse cx="27" cy="37.500" rx="3.600" ry="3.800"/></g><g fill="{a}"><ellipse cx="39" cy="30.500" rx="5" ry="7.500" transform="rotate(8 39 30.500)"/><ellipse cx="37.500" cy="43.500" rx="3.600" ry="3.800"/></g>',
@@ -77,5 +78,7 @@ for world, icons in [('daily', {n: g for n, (_, _, g) in DAILY.items()}), ('mone
 # Solid versions for the quick actions.
 for n, g in [('expense', MONEY['add_expense']), ('income', MONEY['add_income']), ('due', MONEY['payments']), ('note', DAILY['notes'][2])]:
     badge(f'quick_{n}', NAVY, '#FFFFFF', '#19B5F1', g)
+# The search on Home.
+badge('search', None, NAVY, '#1C7BE0', '<path d="M41.500 41.500L53 53" stroke="{a}" ' + S + '="8"/><circle cx="27.500" cy="27.500" r="17" fill="#D6EAFD" stroke="{m}" stroke-width="5.500"/><path d="M18.500 27.500a9 9 0 0 1 9-9" stroke="#FFFFFF" ' + S + '="4"/><path d="M51 6c1 5 3 7 8 8-5 1-7 3-8 8-1-5-3-7-8-8 5-1 7-3 8-8z" fill="#F9B52B"/>')
 for n, g in NAV.items():
     (OUT / f'nav_{n}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">{g}</svg>\n')

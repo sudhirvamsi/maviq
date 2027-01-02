@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -26,51 +29,74 @@ import '../notes/notes_screen.dart';
 import '../payments/payment_provider.dart';
 import '../payments/payments_screen.dart';
 import '../todo/todo_provider.dart';
+import '../weather/weather_badge.dart';
 import 'tool_widgets.dart';
 import 'tools.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final _scrolled = ValueNotifier<double>(0);
+
+  @override
+  void dispose() {
+    _scrolled.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
     final text = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final now = DateTime.now(), hour = now.hour;
+    final hour = DateTime.now().hour;
     final greeting = context.t(hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Good evening'));
     final recent = [for (final id in settings.recentTools) ?toolById(id)];
     final favorites = [for (final id in context.watch<FavoritesProvider>().ids) ?toolById(id)];
-    final first = <Widget>[
-      Entrance(
-        child: Row(
-          children: [
-            const LiveLogo(size: 46),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('$greeting · ${context.l10n.weekday(now)}, ${context.l10n.dayMonth(now)}', style: text.bodySmall?.copyWith(color: muted)),
-                  Text(settings.userName.isEmpty ? context.t('MAVIQ') : settings.userName, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.headlineSmall),
-                ],
-              ),
+    final top = Entrance(
+      child: Row(
+        children: [
+          const LiveLogo(size: 46),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(greeting, style: text.bodySmall?.copyWith(color: muted)),
+                Text(settings.userName.isEmpty ? context.t('MAVIQ') : settings.userName, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.headlineSmall),
+              ],
             ),
-            const SizedBox(width: 8),
-            Builder(
-              builder: (context) => Glass(
-                shape: const CircleBorder(),
-                onTap: () => openPage(context, (_) => const SearchScreen(), origin: RevealRoute.originOf(context)),
-                child: Tooltip(
-                  message: context.t('Search all tools'),
-                  child: const Padding(padding: EdgeInsets.all(13), child: Icon(Icons.search_rounded)),
+          ),
+          const SizedBox(width: 8),
+          // The weather and the search share one piece of glass.
+          Glass(
+            shape: const StadiumBorder(),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                WeatherBadge(onOpen: (c) => openTool(c, toolById('weather')!)),
+                Container(width: 1, height: 28, color: Theme.of(context).colorScheme.outlineVariant),
+                Builder(
+                  builder: (context) => InkResponse(
+                    radius: 28,
+                    onTap: () => openPage(context, (_) => const SearchScreen(), origin: RevealRoute.originOf(context)),
+                    child: Tooltip(
+                      message: context.t('Search all tools'),
+                      child: Padding(padding: const EdgeInsets.fromLTRB(10, 10, 14, 10), child: SvgPicture.asset('assets/icons/search.svg', width: 30, height: 30, excludeFromSemantics: true)),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-      const SizedBox(height: 20),
+    );
+    final first = <Widget>[
       const Entrance(index: 1, child: _BalancePanel()),
       Entrance(index: 2, child: HospitalFeatureCard(onOpen: (c) => openTool(c, toolById('hospitals')!))),
       const Entrance(index: 2, child: _QuickActions()),
@@ -91,34 +117,54 @@ class HomePage extends StatelessWidget {
     ];
     return WorldBackdrop(
       child: SafeArea(
+        top: false,
         bottom: false,
-        child: MaxWidth(
-          width: 1100,
-          child: LayoutBuilder(
-            builder: (context, c) => ListView(
-              padding: EdgeInsets.fromLTRB(16, 14, 16, 28 + MediaQuery.paddingOf(context).bottom),
-              children: [
-                // Unfolded: the dashboard reads as two columns, not a stretched one.
-                if (c.maxWidth >= 620)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: first),
-                      ),
-                      const SizedBox(width: 20),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: second),
-                      ),
-                    ],
-                  )
-                else ...[
-                  ...first,
-                  ...second,
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final safe = MediaQuery.paddingOf(context), side = 16 + math.max<double>(0, (c.maxWidth - 1100) / 2);
+            return NotificationListener<ScrollUpdateNotification>(
+              onNotification: (n) {
+                if (n.depth == 0 && n.metrics.axis == Axis.vertical) _scrolled.value = (n.metrics.pixels / 28).clamp(0.0, 1.0);
+                return false;
+              },
+              child: CustomScrollView(
+                slivers: [
+                  // Stays in place while the rest scrolls beneath it.
+                  PinnedHeaderSliver(
+                    child: TopGlass(
+                      scrolled: _scrolled,
+                      child: Padding(padding: EdgeInsets.fromLTRB(side, safe.top + 14, side, 10), child: top),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(side, 8, side, 28 + safe.bottom),
+                    sliver: SliverList.list(
+                      children: [
+                        // Unfolded: the dashboard reads as two columns, not a stretched one.
+                        if (c.maxWidth >= 620)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: first),
+                              ),
+                              const SizedBox(width: 20),
+                              Expanded(
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: second),
+                              ),
+                            ],
+                          )
+                        else ...[
+                          ...first,
+                          ...second,
+                        ],
+                      ],
+                    ),
+                  ),
                 ],
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -134,62 +180,202 @@ class _BalancePanel extends StatelessWidget {
     final cur = context.watch<SettingsProvider>().currency;
     final m = context.watch<TransactionProvider>().summary(DateTime.now());
     final text = Theme.of(context).textTheme;
-    Widget side(String label, int amount, IconData icon) => Expanded(
-      child: Row(
-        children: [
-          Icon(icon, size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: const TextStyle(fontSize: 13)),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(cur.minor(amount), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-    Widget button(String label, IconData icon, Color back, Color front, VoidCallback onTap) => Expanded(
-      child: FilledButton(
-        style: FilledButton.styleFrom(backgroundColor: back, foregroundColor: front, minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 12)),
-        onPressed: onTap,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(children: [Icon(icon, size: 20), const SizedBox(width: 6), Text(context.t(label), maxLines: 1)]),
-        ),
-      ),
-    );
     return HeroCard(
       onTap: () => openTool(context, toolById('expenses')!),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.t('Balance this month')),
-          CountUp(
-            m.balance / 100,
-            format: cur.format,
-            style: text.displaySmall?.copyWith(color: Colors.white),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.t('Balance this month'), style: TextStyle(color: Colors.white.withValues(alpha: 0.85))),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: CountUp(
+                        m.balance / 100,
+                        format: cur.format,
+                        style: text.displaySmall?.copyWith(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              _SpentRing(income: m.income, expense: m.expense),
+            ],
           ),
-          const SizedBox(height: 12),
-          Row(children: [side(context.t('Income'), m.income, Icons.south_west_rounded), const SizedBox(width: 12), side(context.t('Expense'), m.expense, Icons.north_east_rounded)]),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           // Always side by side: on narrow phones the text shrinks instead of wrapping.
           Row(
             children: [
-              button('Add expense', Icons.remove_rounded, Colors.white, const Color(0xFF12306B), () => showTransactionForm(context)),
+              _MoneyTile(
+                label: context.t('Income'),
+                amount: cur.minor(m.income),
+                icon: Icons.south_west_rounded,
+                color: const Color(0xFF0E7A4B),
+                action: context.t('Add income'),
+                onAdd: () => showTransactionForm(context, income: true),
+              ),
               const SizedBox(width: 10),
-              button('Add income', Icons.add_rounded, const Color(0x33FFFFFF), Colors.white, () => showTransactionForm(context, income: true)),
+              _MoneyTile(
+                label: context.t('Expense'),
+                amount: cur.minor(m.expense),
+                icon: Icons.north_east_rounded,
+                color: const Color(0xFFC2363B),
+                action: context.t('Add expense'),
+                onAdd: () => showTransactionForm(context),
+              ),
             ],
           ),
         ],
       ),
     );
   }
+}
+
+/// How much of the month's income is gone: green is left, red is spent.
+class _SpentRing extends StatelessWidget {
+  const _SpentRing({required this.income, required this.expense});
+  final int income, expense;
+
+  @override
+  Widget build(BuildContext context) {
+    final share = income > 0 ? expense / income : (expense > 0 ? 1.0 : 0.0);
+    final percent = '${(share * 100).round().clamp(0, 999)}%';
+    return Semantics(
+      label: income > 0 ? '$percent ${context.t('spent')}' : null,
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: 78,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: share.clamp(0.0, 1.0)),
+          duration: Motion.off(context) ? Duration.zero : const Duration(milliseconds: 1100),
+          curve: Curves.easeInOutCubic,
+          builder: (_, value, child) => CustomPaint(painter: _RingPainter(value, empty: income == 0 && expense == 0), child: child),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: FittedBox(
+              child: income > 0
+                  ? Column(
+                      children: [
+                        Text(percent, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700, height: 1.1)),
+                        Text(context.t('spent'), style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.1)),
+                      ],
+                    )
+                  : const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.account_balance_wallet_rounded, color: Colors.white)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter(this.spent, {required this.empty});
+  final double spent;
+  final bool empty;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 9;
+    final rect = (Offset.zero & size).deflate(4.5);
+    canvas.drawOval(rect, pen..color = empty ? const Color(0x33FFFFFF) : const Color(0xFF45D69A));
+    if (spent > 0) canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * spent, false, pen..color = const Color(0xFFFF7A7A));
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.spent != spent || old.empty != empty;
+}
+
+/// Money in or money out, with the button that adds to it.
+class _MoneyTile extends StatelessWidget {
+  const _MoneyTile({required this.label, required this.amount, required this.icon, required this.color, required this.action, required this.onAdd});
+  final String label, amount, action;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 13,
+                      backgroundColor: color.withValues(alpha: 0.13),
+                      child: Icon(icon, size: 16, color: color),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(label, style: const TextStyle(fontSize: 13, color: Color(0xFF44506A))),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                // The same height for a short and a long amount, so the buttons line up.
+                SizedBox(
+                  height: MediaQuery.textScalerOf(context).scale(19) * 1.35,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(amount, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Color(0xFF14213D))),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // The foot of the tile is the button.
+          Semantics(
+            button: true,
+            child: Ink(
+              color: color.withValues(alpha: 0.09),
+              child: InkWell(
+                onTap: onAdd,
+                child: Container(
+                  height: 48,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      children: [
+                        Icon(Icons.add_circle_rounded, size: 20, color: color),
+                        const SizedBox(width: 6),
+                        Text(action, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// One category: its name, its four most used tools, and a way to the rest.
@@ -373,49 +559,179 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  String _query = '';
+  final _words = TextEditingController();
+  ToolGroup? _group;
+
+  @override
+  void dispose() {
+    _words.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final query = _words.text, searching = query.trim().isNotEmpty;
     final results = [
       for (final t in appTools)
-        if (t.matches(_query)) t,
+        if ((_group == null || t.group == _group) && t.matches(query)) t,
     ];
     return AppPage(
       title: context.t('Search all tools'),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: SearchField(autofocus: true, hint: context.t('Search, e.g. EMI or water'), onChanged: (v) => setState(() => _query = v)),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Glass(
+              shape: const StadiumBorder(),
+              child: TextField(
+                controller: _words,
+                textInputAction: TextInputAction.search,
+                textAlignVertical: TextAlignVertical.center,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: context.t('Search, e.g. EMI or water'),
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                  prefixIcon: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(18, 10, 12, 10),
+                    child: SvgPicture.asset('assets/icons/search.svg', width: 28, height: 28, excludeFromSemantics: true),
+                  ),
+                  suffixIcon: query.isEmpty ? null : IconButton(tooltip: context.t('Clear'), onPressed: () => setState(_words.clear), icon: const Icon(Icons.cancel_rounded, size: 22)),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 10),
+              child: Row(
+                children: [
+                  for (final g in [null, ...ToolGroup.values]) _GroupPill(group: g, selected: g == _group, onTap: () => setState(() => _group = g)),
+                ],
+              ),
+            ),
           ),
           Expanded(
             child: results.isEmpty
                 ? EmptyState(icon: Icons.search_off_rounded, title: context.t('Nothing matches'), message: context.t('Try another word.'))
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                    itemCount: results.length,
-                    itemBuilder: (_, i) {
-                      final t = results[i];
-                      return Builder(
-                        key: ValueKey(t.id),
-                        builder: (context) => AppCard(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: EdgeInsets.zero,
-                          onTap: () => openTool(context, t),
-                          child: ListTile(
-                            leading: RoundIcon(t.id, size: 42),
-                            title: Text(context.t(t.title)),
-                            subtitle: Text(context.t(t.group.title)),
-                            trailing: FavoriteButton(tool: t),
-                          ),
-                        ),
-                      );
-                    },
+                : ListView(
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
+                    children: [
+                      // What was searched for comes in one panel, the rest by category.
+                      if (searching)
+                        _ToolPanel(results, showGroup: true)
+                      else
+                        for (final g in ToolGroup.values)
+                          if (results.where((t) => t.group == g).toList() case final tools when tools.isNotEmpty) ...[_GroupTitle(g, tools.length), _ToolPanel(tools)],
+                    ],
                   ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Filters the tools by category; no [group] means all of them.
+class _GroupPill extends StatelessWidget {
+  const _GroupPill({required this.group, required this.selected, required this.onTap});
+  final ToolGroup? group;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = WorldStyle.create(group?.world ?? World.home).primary;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? color : Colors.white.withValues(alpha: 0.6),
+          shape: StadiumBorder(side: BorderSide(color: selected ? color : Colors.white)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 44),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (group != null && !selected) ...[CircleAvatar(radius: 4, backgroundColor: color), const SizedBox(width: 8)],
+                  Text(
+                    context.t(group?.title ?? 'All'),
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: selected ? Colors.white : const Color(0xFF26324A)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GroupTitle extends StatelessWidget {
+  const _GroupTitle(this.group, this.count);
+  final ToolGroup group;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
+    child: Row(
+      children: [
+        Container(
+          width: 4,
+          height: 18,
+          decoration: BoxDecoration(color: WorldStyle.create(group.world).primary, borderRadius: BorderRadius.circular(2)),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Semantics(header: true, child: Text(context.t(group.title), style: Theme.of(context).textTheme.titleLarge)),
+        ),
+        Text('$count', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      ],
+    ),
+  );
+}
+
+/// Tools under each other on one pane of glass, with hairlines in between.
+class _ToolPanel extends StatelessWidget {
+  const _ToolPanel(this.tools, {this.showGroup = false});
+  final List<AppTool> tools;
+  final bool showGroup;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    padding: EdgeInsets.zero,
+    child: Column(
+      children: [
+        for (final (i, t) in tools.indexed) ...[
+          if (i > 0) Divider(height: 1, thickness: 1, indent: 72, endIndent: 16, color: const Color(0xFF12306B).withValues(alpha: 0.07)),
+          Builder(
+            key: ValueKey(t.id),
+            builder: (context) => ListTile(
+              contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 6, 4),
+              horizontalTitleGap: 14,
+              onTap: () => openTool(context, t),
+              leading: RoundIcon(t.id, size: 42),
+              title: Text(context.t(t.title), style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: showGroup ? Text(context.t(t.group.title)) : null,
+              trailing: FavoriteButton(tool: t),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
 }

@@ -188,6 +188,47 @@ class Frost extends StatelessWidget {
   }
 }
 
+/// Matte glass behind the top of a page. It is not there at rest and comes in as
+/// the content scrolls beneath it: [scrolled] goes from 0 to 1.
+class TopGlass extends StatelessWidget {
+  const TopGlass({super.key, required this.scrolled, required this.child});
+  final ValueNotifier<double> scrolled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([LiveBlur.instance, scrolled]),
+    child: child,
+    builder: (_, content) {
+      final live = LiveBlur.instance.value, v = scrolled.value;
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
+              child: BackdropFilter(
+                enabled: live && v > 0,
+                filter: ImageFilter.blur(sigmaX: 22 * v, sigmaY: 22 * v),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [for (final a in live ? const [0.88, 0.74] : const [0.97, 0.97]) const Color(0xFFF1F6FE).withValues(alpha: a * v)],
+                    ),
+                    border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.8 * v))),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          content!,
+        ],
+      );
+    },
+  );
+}
+
 /// Bottom sheet of frosted glass.
 Future<T?> showGlassSheet<T>({required BuildContext context, required WidgetBuilder builder}) => showModalBottomSheet<T>(
   context: context,

@@ -46,6 +46,8 @@ import '../../features/walking/step_repository.dart';
 import '../../features/walking/walking_provider.dart';
 import '../../features/water/water_provider.dart';
 import '../../features/water/water_repository.dart';
+import '../../features/weather/weather.dart';
+import '../../features/weather/weather_provider.dart';
 import '../../features/weight/weight_provider.dart';
 import '../../features/weight/weight_repository.dart';
 import '../providers/crud_provider.dart';
@@ -74,6 +76,7 @@ class AppServices {
     BankInbox? inbox,
     SecretStore? secrets,
     HospitalService? hospitals,
+    WeatherService? weatherService,
   }) : notifications = notifications ?? NotificationService(),
        lock = lock ?? AppLock(prefs),
        settings = SettingsProvider(prefs) {
@@ -110,6 +113,7 @@ class AppServices {
     final places = placeSource ?? PlaceSource();
     walking = WalkingProvider(StepRepository(database), stepSource ?? StepSource(), profile, places);
     assistant = AssistantProvider(prefs, places, hospitals ?? HospitalService(prefs));
+    weather = WeatherProvider(prefs, places, weatherService ?? WeatherService());
     weights = WeightProvider(WeightRepository(database));
     healthNotes = HealthNoteProvider(HealthNoteRepository(database));
     calculations = CalculationProvider(CalculationRepository(database));
@@ -145,6 +149,7 @@ class AppServices {
   late final WaterProvider water;
   late final WalkingProvider walking;
   late final AssistantProvider assistant;
+  late final WeatherProvider weather;
   late final WeightProvider weights;
   late final HealthNoteProvider healthNotes;
   late final CalculationProvider calculations;
@@ -221,6 +226,7 @@ class AppServices {
     ChangeNotifierProvider.value(value: water),
     ChangeNotifierProvider.value(value: walking),
     ChangeNotifierProvider.value(value: assistant),
+    ChangeNotifierProvider.value(value: weather),
     ChangeNotifierProvider.value(value: weights),
     ChangeNotifierProvider.value(value: healthNotes),
     ChangeNotifierProvider.value(value: calculations),

@@ -18,6 +18,7 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks(['Plus Jakarta Sans'], await rootBundle.loadString('assets/fonts/OFL.txt'));
     yield LicenseEntryWithLineBreaks(['Lexend Exa'], await rootBundle.loadString('assets/fonts/OFL-LexendExa.txt'));
     // The hospital list must be credited somewhere in the app.
+    yield const LicenseEntryWithLineBreaks(['Open-Meteo'], 'Weather data by Open-Meteo.com, available under the Creative Commons Attribution 4.0 licence (CC BY 4.0).\n\nhttps://open-meteo.com/');
     yield const LicenseEntryWithLineBreaks(['OpenStreetMap'], 'Map and hospital data © OpenStreetMap contributors, available under the Open Database License (ODbL).\n\nhttps://www.openstreetmap.org/copyright');
   });
   await initializeDateFormatting();

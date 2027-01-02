@@ -8,7 +8,7 @@ How the app works, screen by screen, and what happens behind each action.
 | Version | 1.0.6 (build 9) |
 | Built with | Flutter, Provider (state), SQLite through `sqflite` (data) |
 | Data | Stored on the phone. No account and no app server |
-| Tools | 27, in 4 groups |
+| Tools | 28, in 4 groups |
 
 ## Contents
 
@@ -95,7 +95,7 @@ Code: `lib/app.dart`
 
 | Tab | What it shows |
 |---|---|
-| **Home** | Month balance, Add expense / Add income, Add due date, New note, bank accounts, Hospital Finder, four tools from each group, upcoming payments and reminders, favourites, recently used tools, recent notes |
+| **Home** | The weather now in the top corner (the top line stays while the rest scrolls), month balance with the share spent, Add expense / Add income, Add due date, New note, bank accounts, Hospital Finder, four tools from each group, upcoming payments and reminders, favourites, recently used tools, recent notes |
 | **Daily Life** | To-do, notes, shopping, birthdays, medicine |
 | **Money** | Bank balance, this month's credits and debits, upcoming EMIs, recent transactions, spending, all money tools |
 | **Health** | Today's steps and water, all health tools |
@@ -112,7 +112,7 @@ Code: `lib/app.dart`
 |---|---|
 | **Daily Life** (5) | Personal Notes, Shopping List, To-do List, Birthday Reminders, Medicine Reminders |
 | **Money** (9) | Income & Expenses, Bank Accounts, Payment Tracker, Bank Messages, Due Dates & Payments, Monthly Budget, Savings Tracker, Loan Details, Monthly Reports |
-| **Health** (6) | Hospital Finder, BMI Calculator, Water Intake, Walking Counter, Weight Tracker, Health Notes |
+| **Health** (7) | Hospital Finder, Weather, BMI Calculator, Water Intake, Walking Counter, Weight Tracker, Health Notes |
 | **Calculators** (7) | EMI, GST, Age, Percentage, Discount, Interest, Date Difference |
 
 The list is defined in `lib/features/home/tools.dart`.
@@ -250,6 +250,7 @@ flowchart TD
 | **Weight Tracker** | Record one weight per date → set a target → see the change by week, month, 3 months or year. |
 | **BMI Calculator** | Enter height and weight → BMI, its category and the normal weight range. For adults. |
 | **Hospital Finder** | Tap a picture or type a complaint in any of 13 Indian languages or in English letters; misspelt words are understood. The language follows the state the user is in, or is chosen by hand. In an emergency, hospitals that the map marks for emergencies come first, with buttons to call 112 and 108. Government hospitals, the right kind and all others within 5 km, nearest first. Call and map buttons. |
+| **Weather** | After the user agrees to the location: an animated sky of the weather now, the next 12 hours and 7 days, and what older people and children should take care of in storms, heat, cold, rain and fog. In the language of the Hospital Finder. |
 | **Health Notes** | Record the date, symptoms, observations and how bad it was. |
 
 Health figures are for information only and are not a diagnosis.
@@ -343,14 +344,16 @@ Android may delay these tasks to save battery.
 | Notification access | Payment detection | Add payments by hand, or paste a message |
 | Physical activity | Step counting | Add steps by hand or use Health Connect |
 | Health Connect | Steps from a watch or fitness app | The phone's sensor is used |
-| Location | Route and map of a walk, hospitals nearby | The walk has no map, and no hospitals are shown |
+| Location | Route and map of a walk, hospitals nearby, weather | The walk has no map, and no hospitals or weather are shown |
 | Fingerprint or face | Faster unlock | The PIN is used |
 
-**The internet is used only for walks, the hospital search and updates:**
+**The internet is used only for walks, the hospital search, the weather and updates:**
 
 - Map pictures are loaded from OpenStreetMap.
 - The name of the start and end place is looked up through the phone's own geocoding service, which receives those coordinates.
 - The Hospital Finder sends the rounded location to OpenStreetMap (Overpass), after the user agrees. The complaint is matched to a kind of hospital on the phone and is not sent. The last list is kept for use without internet.
+- On the first visit the opening screen says what the location is for and asks for it once. Whoever refuses can allow it later on the weather screen.
+- The weather sends the location, rounded to about 1 km, to Open-Meteo after the user agrees, at most every half hour while the app is used. The last forecast is kept. Open-Meteo is credited under About App > Open-source licences.
 - When the app is opened on Android, Google Play is asked whether a newer version is available. If so, its update page is shown.
 
 Everything else works offline.

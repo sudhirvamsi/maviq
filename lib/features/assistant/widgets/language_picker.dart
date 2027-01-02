@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/worlds.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/glass.dart';
 import '../../home/tool_widgets.dart';
 import '../assistant_provider.dart';
 import '../assistant_texts.dart';
@@ -76,4 +79,25 @@ class _LanguagePickerState extends State<LanguagePicker> {
       ],
     );
   }
+}
+
+/// Shows the language, and opens the picker to change it.
+class LanguageButton extends StatelessWidget {
+  const LanguageButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+    onPressed: () => showGlassSheet<void>(
+      context: context,
+      builder: (context) => WorldTheme(
+        world: World.health,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: LanguagePicker(onDone: () => Navigator.of(context).pop()),
+        ),
+      ),
+    ),
+    icon: const Icon(Icons.translate_rounded, size: 20),
+    label: Text(context.select((AssistantProvider a) => a.language).label),
+  );
 }
