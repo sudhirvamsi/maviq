@@ -205,7 +205,7 @@ class TotalBalance extends StatelessWidget {
     final p = context.watch<BankAccountProvider>();
     final cur = context.watch<SettingsProvider>().currency;
     final total = p.total, since = p.totalSince, known = p.known.length;
-    const style = TextStyle(fontSize: 34, fontWeight: FontWeight.w700);
+    const style = TextStyle(fontSize: 30, fontWeight: FontWeight.w600);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -254,7 +254,7 @@ class AccountLine extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   child: Text(
                     balance == null ? '—' : context.watch<SettingsProvider>().currency.minor(balance),
-                    style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: balance != null && balance < 0 ? scheme.error : null),
+                    style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: balance != null && balance < 0 ? scheme.error : null),
                   ),
                 ),
               ),
@@ -351,7 +351,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       Text([context.t('Last known balance'), if (a.lastDigits.isNotEmpty) 'A/c ··${a.lastDigits}'].join(' · ')),
                       FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(a.balance == null ? '—' : cur.minor(a.balance!), style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700)),
+                        child: Text(a.balance == null ? '—' : cur.minor(a.balance!), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600)),
                       ),
                       Text(balanceNote(context, a), style: const TextStyle(fontSize: 13)),
                       const SizedBox(height: 16),

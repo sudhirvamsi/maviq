@@ -100,7 +100,7 @@ class LoansScreen extends StatelessWidget {
                         CountUp(
                           p.totalRemaining / 100,
                           format: cur.format,
-                          style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700),
+                          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),

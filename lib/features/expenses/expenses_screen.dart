@@ -166,7 +166,7 @@ class BalanceCard extends StatelessWidget {
         CountUp(
           summary.balance / 100,
           format: currency.format,
-          style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700),
+          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 14),
         Row(
@@ -202,7 +202,7 @@ class HeroFigure extends StatelessWidget {
                 Text(label, style: const TextStyle(fontSize: 12)),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                 ),
               ],
             ),

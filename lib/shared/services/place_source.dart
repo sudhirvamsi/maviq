@@ -21,7 +21,8 @@ class TrackPoint {
 
 double metresBetween(Spot a, Spot b) => Geolocator.distanceBetween(a.lat, a.lng, b.lat, b.lng);
 
-/// Phone location and place names. Used only for walks started with the button.
+/// Phone location and place names. Used only for walks started with the button,
+/// and for the hospital search once the user has agreed to it.
 /// Replaceable in tests.
 class PlaceSource {
   Future<bool> hasPermission() async => _usable(await Geolocator.checkPermission());
@@ -66,6 +67,17 @@ class PlaceSource {
       ),
     ),
   ).map((p) => TrackPoint(Spot(p.latitude, p.longitude), p.timestamp, p.accuracy));
+
+  /// The state or region, in English. Null like [nameOf].
+  Future<String?> stateOf(Spot s) async {
+    try {
+      final found = await Geocoding(locale: const Locale('en')).placemarkFromCoordinates(s.lat, s.lng).timeout(const Duration(seconds: 8));
+      return found.map((p) => p.administrativeArea).where((x) => x != null && x.isNotEmpty).firstOrNull;
+    } catch (e) {
+      debugPrint('No state: $e');
+      return null;
+    }
+  }
 
   /// A street or area name. Null without internet or when nothing is known there.
   Future<String?> nameOf(Spot s) async {

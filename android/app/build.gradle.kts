@@ -46,6 +46,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // A separate app, so a test build never replaces the Play Store app or its data.
+            applicationIdSuffix = ".debug"
+        }
         release {
             // Without key.properties the release build stays unsigned instead of
             // silently falling back to the debug key.

@@ -15,6 +15,7 @@ import '../../core/widgets/motion_widgets.dart';
 import '../../shared/providers/favorites_provider.dart';
 import '../../shared/providers/settings_provider.dart';
 import '../accounts/accounts_screen.dart';
+import '../assistant/widgets/feature_card.dart';
 import '../birthdays/birthday_provider.dart';
 import '../detection/detection_screen.dart';
 import '../expenses/expenses_screen.dart';
@@ -71,6 +72,7 @@ class HomePage extends StatelessWidget {
       ),
       const SizedBox(height: 20),
       const Entrance(index: 1, child: _BalancePanel()),
+      Entrance(index: 2, child: HospitalFeatureCard(onOpen: (c) => openTool(c, toolById('hospitals')!))),
       const Entrance(index: 2, child: _QuickActions()),
       const MessageAccessCard(),
       ReviewBanner(onOpen: (c) => openTool(c, toolById('messages')!)),
@@ -144,7 +146,7 @@ class _BalancePanel extends StatelessWidget {
                 Text(label, style: const TextStyle(fontSize: 13)),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(cur.minor(amount), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                  child: Text(cur.minor(amount), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),

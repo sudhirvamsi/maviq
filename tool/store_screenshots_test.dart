@@ -186,7 +186,7 @@ class _Poster extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.ltr,
     child: DefaultTextStyle(
-      style: const TextStyle(fontFamily: 'Lexend', color: Colors.white, decoration: TextDecoration.none),
+      style: const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.white, decoration: TextDecoration.none),
       textAlign: TextAlign.center,
       child: CustomPaint(
         painter: _Backdrop(shot.colors),

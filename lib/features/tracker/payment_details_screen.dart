@@ -72,7 +72,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                     })),
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(signedAmount(context, p), style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700)),
+                      child: Text(signedAmount(context, p), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600)),
                     ),
                     if (p.party.isNotEmpty) Text(p.party),
                   ],

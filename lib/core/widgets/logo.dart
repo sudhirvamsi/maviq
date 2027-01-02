@@ -6,9 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/motion.dart';
 
 /// The mark: a gold sun rising through an M. [t] draws it from 0 to 1.
+/// With [sun], the M stands still and only the sun moves: 0 is hidden behind the M,
+/// 1 is up.
 class LogoPainter extends CustomPainter {
-  const LogoPainter({this.t = 1, this.background = true});
+  const LogoPainter({this.t = 1, this.background = true, this.sun});
   final double t;
+  final double? sun;
   final bool background;
 
   @override
@@ -23,9 +26,13 @@ class LogoPainter extends CustomPainter {
     final rise = Curves.easeOutBack.transform(((t - 0.35) / 0.65).clamp(0, 1));
     final draw = Curves.easeInOutCubic.transform((t / 0.6).clamp(0, 1));
     const gold = Color(0xFFE9BF62);
-    final center = Offset(s * 0.5, s * (0.52 - 0.16 * rise));
+    final up = sun;
+    final center = Offset(s * 0.5, s * (up == null ? 0.52 - 0.16 * rise : 0.90 - 0.54 * up));
     final alpha = ((t - 0.3) / 0.3).clamp(0.0, 1.0);
     if (alpha > 0) {
+      canvas.save();
+      // Seen only above the valley of the M, so that it comes up out of the letter.
+      if (up != null) canvas.clipPath(Path()..addPolygon([Offset(s * 0.24, 0), Offset(s * 0.24, s * 0.42), Offset(s * 0.5, s * 0.67), Offset(s * 0.76, s * 0.42), Offset(s * 0.76, 0)], true));
       canvas.drawCircle(center, s * 0.105, Paint()..color = gold.withValues(alpha: alpha));
       final ray = Paint()
         ..color = gold.withValues(alpha: alpha)
@@ -36,6 +43,7 @@ class LogoPainter extends CustomPainter {
         final dir = Offset(math.cos(a), math.sin(a));
         canvas.drawLine(center + dir * s * 0.15, center + dir * s * (0.15 + 0.045 * rise), ray);
       }
+      canvas.restore();
     }
     final m = Path()
       ..moveTo(s * 0.24, s * 0.75)
@@ -56,7 +64,7 @@ class LogoPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(LogoPainter old) => old.t != t;
+  bool shouldRepaint(LogoPainter old) => old.t != t || old.sun != sun;
 }
 
 class AppLogo extends StatelessWidget {
@@ -68,8 +76,8 @@ class AppLogo extends StatelessWidget {
   );
 }
 
-/// The logo turning once like a coin, with a flash of light over it, again every
-/// few seconds while it is on screen. It looks the same from behind.
+/// The logo with its sun rising out of the M. Every few seconds while it is on
+/// screen, the sun sets behind the letter and comes up again.
 class LiveLogo extends StatefulWidget {
   const LiveLogo({super.key, this.size = 44});
   final double size;
@@ -78,8 +86,13 @@ class LiveLogo extends StatefulWidget {
 }
 
 class _LiveLogoState extends State<LiveLogo> with SingleTickerProviderStateMixin {
-  late final _turn = AnimationController(vsync: this, value: 1, duration: const Duration(milliseconds: 2000));
-  // A timer between the turns, so that the resting logo costs no frames.
+  static const _down = 0.35;
+  late final _day = AnimationController(vsync: this, value: 1, duration: const Duration(milliseconds: 2600));
+  late final _sun = TweenSequence<double>([
+    TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0).chain(CurveTween(curve: Curves.easeInCubic)), weight: _down),
+    TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0).chain(CurveTween(curve: Curves.easeOutCubic)), weight: 1 - _down),
+  ]).animate(_day);
+  // A timer between the sunrises, so that the resting logo costs no frames.
   Timer? _next;
   bool _on = false;
 
@@ -91,17 +104,17 @@ class _LiveLogoState extends State<LiveLogo> with SingleTickerProviderStateMixin
     _on = on;
     _next?.cancel();
     if (on) {
-      _turn.forward(from: 0);
-      _next = Timer.periodic(const Duration(seconds: 4), (_) => _turn.forward(from: 0));
+      _day.forward(from: _down);
+      _next = Timer.periodic(const Duration(seconds: 6), (_) => _day.forward(from: 0));
     } else {
-      _turn.value = 1;
+      _day.value = 1;
     }
   }
 
   @override
   void dispose() {
     _next?.cancel();
-    _turn.dispose();
+    _day.dispose();
     super.dispose();
   }
 
@@ -109,43 +122,9 @@ class _LiveLogoState extends State<LiveLogo> with SingleTickerProviderStateMixin
   Widget build(BuildContext context) => ExcludeSemantics(
     child: RepaintBoundary(
       child: AnimatedBuilder(
-        animation: _turn,
-        child: CustomPaint(size: Size.square(widget.size), painter: const LogoPainter()),
-        builder: (_, logo) {
-          final t = _turn.value;
-          final turn = const Interval(0, 0.7, curve: Curves.easeInOutCubic).transform(t);
-          return Transform(
-            alignment: Alignment.center,
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, 0.35 / widget.size)
-              ..rotateY(2 * math.pi * turn),
-            child: CustomPaint(foregroundPainter: _Flash(const Interval(0.55, 1, curve: Curves.easeInOut).transform(t)), child: logo),
-          );
-        },
+        animation: _sun,
+        builder: (_, _) => CustomPaint(size: Size.square(widget.size), painter: LogoPainter(sun: _sun.value)),
       ),
     ),
   );
-}
-
-/// A band of light crossing the logo. Nothing at 0 and 1.
-class _Flash extends CustomPainter {
-  const _Flash(this.t);
-  final double t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (t <= 0 || t >= 1) return;
-    final s = size.shortestSide, x = s * (-0.6 + 2.2 * t);
-    canvas
-      ..save()
-      ..clipRRect(RRect.fromRectAndRadius(Offset.zero & Size.square(s), Radius.circular(s * 0.26)))
-      ..drawPath(
-        Path()..addPolygon([Offset(x, 0), Offset(x + s * 0.32, 0), Offset(x, s), Offset(x - s * 0.32, s)], true),
-        Paint()..color = Colors.white.withValues(alpha: 0.5),
-      )
-      ..restore();
-  }
-
-  @override
-  bool shouldRepaint(_Flash old) => old.t != t;
 }

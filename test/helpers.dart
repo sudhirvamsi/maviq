@@ -3,7 +3,10 @@ import 'dart:io';
 
 import 'package:maviq/core/database/app_database.dart';
 import 'package:maviq/core/l10n/l10n.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:maviq/features/accounts/card_vault.dart';
+import 'package:maviq/features/assistant/services/hospital_service.dart';
 import 'package:maviq/features/detection/inbox.dart';
 import 'package:maviq/shared/services/app_lock.dart';
 import 'package:maviq/shared/services/app_services.dart';
@@ -71,6 +74,9 @@ class FakePlaces implements PlaceSource {
   }
   @override
   Future<Spot?> here() async => allowed ? at : null;
+  String? state = 'Telangana';
+  @override
+  Future<String?> stateOf(Spot s) async => state;
   @override
   Future<String?> nameOf(Spot s) async => name;
 }
@@ -152,7 +158,7 @@ class TestEnv {
 
 /// A real SQLite file in a temp folder. [noIsolate] is needed in widget tests,
 /// whose fake clock never delivers messages from another isolate.
-Future<TestEnv> createEnv({Map<String, Object> prefs = const {'welcomed': true, 'messages_asked': true, 'apps_asked': true}, bool noIsolate = false, FakeSteps? steps, FakePlaces? places}) async {
+Future<TestEnv> createEnv({Map<String, Object> prefs = const {'welcomed': true, 'messages_asked': true, 'apps_asked': true}, bool noIsolate = false, FakeSteps? steps, FakePlaces? places, http.Client? web}) async {
   sqfliteFfiInit();
   SharedPreferences.setMockInitialValues(prefs);
   final dir = Directory.systemTemp.createTempSync('mana_test');
@@ -164,6 +170,7 @@ Future<TestEnv> createEnv({Map<String, Object> prefs = const {'welcomed': true, 
     secrets: secrets,
     database: AppDatabase(path: '${dir.path}/test.db', factory: noIsolate ? databaseFactoryFfiNoIsolate : databaseFactoryFfi),
     prefs: await SharedPreferences.getInstance(),
+    hospitals: HospitalService(await SharedPreferences.getInstance(), client: web ?? MockClient((_) async => http.Response('offline', 503))),
     notifications: FakeNotifications(),
     sink: sink,
     stepSource: steps ?? FakeSteps(),

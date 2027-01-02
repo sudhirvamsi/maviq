@@ -60,7 +60,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(context.t('Net tracked cash flow')),
-                  CountUp(totals.net / 100, format: cur.format, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700)),
+                  CountUp(totals.net / 100, format: cur.format, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600)),
                   if (totals.of(PaymentKind.refund) > 0) Text(context.t('Includes {amount} of refunds', {'amount': cur.minor(totals.of(PaymentKind.refund))}), style: const TextStyle(fontSize: 13)),
                   const SizedBox(height: 14),
                   Row(

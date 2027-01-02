@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../shared/providers/crud_provider.dart';
 import '../l10n/l10n.dart';
+import '../theme/app_theme.dart';
 import '../theme/worlds.dart';
 import 'glass.dart';
 import 'live_blur.dart';
@@ -162,7 +163,7 @@ class SectionTitle extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Semantics(header: true, child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
+          child: Semantics(header: true, child: Text(text, style: Theme.of(context).textTheme.titleMedium?.merge(titleFont).copyWith(fontSize: 13))),
         ),
         if (action != null) TextButton(onPressed: onAction, child: Text(action!)),
       ],
@@ -193,7 +194,7 @@ class InfoRow extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: (strong ? text.titleMedium : text.bodyLarge)?.copyWith(fontWeight: strong ? FontWeight.w700 : FontWeight.w600, color: color),
+              style: (strong ? text.titleMedium : text.bodyLarge)?.copyWith(fontWeight: strong ? FontWeight.w600 : FontWeight.w500, color: color),
             ),
           ),
         ],

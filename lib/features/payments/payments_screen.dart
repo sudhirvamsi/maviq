@@ -201,7 +201,7 @@ class _ListTab extends StatelessWidget {
                 CountUp(
                   PaymentProvider.total(upcoming) / 100,
                   format: cur.format,
-                  style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 10),
                 _HeroLine(context.t('Next 30 days'), cur.minor(PaymentProvider.total(month))),
@@ -236,7 +236,7 @@ class _HeroLine extends StatelessWidget {
       children: [
         Expanded(child: Text(label)),
         const SizedBox(width: 12),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
       ],
     ),
   );
@@ -347,7 +347,7 @@ class StatePill extends StatelessWidget {
           ),
           const SizedBox(width: 5),
           Flexible(
-            child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+            child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -499,7 +499,7 @@ class _DayCell extends StatelessWidget {
               Text(
                 '${day.day}',
                 textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
-                style: TextStyle(fontWeight: dues.isEmpty && !isToday ? FontWeight.w500 : FontWeight.w700, color: selected ? scheme.onPrimary : scheme.onSurface),
+                style: TextStyle(fontWeight: dues.isEmpty && !isToday ? FontWeight.w500 : FontWeight.w600, color: selected ? scheme.onPrimary : scheme.onSurface),
               ),
               SizedBox(
                 height: 7,

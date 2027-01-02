@@ -114,8 +114,9 @@ void main() {
   setUpAll(() async {
     await initializeDateFormatting();
     // The real font, so that overflow checks mean something.
-    final font = FontLoader('Lexend')..addFont(File('assets/fonts/Lexend.ttf').readAsBytes().then(ByteData.sublistView));
+    final font = FontLoader('PlusJakartaSans')..addFont(File('assets/fonts/PlusJakartaSans.ttf').readAsBytes().then(ByteData.sublistView));
     await font.load();
+    await (FontLoader('LexendExa')..addFont(File('assets/fonts/LexendExa.ttf').readAsBytes().then(ByteData.sublistView))).load();
   });
 
   Future<TestEnv> start(WidgetTester tester, {Size size = const Size(400, 850), double text = 1, bool data = true, FakeSteps? steps, FakePlaces? places}) async {

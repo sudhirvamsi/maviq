@@ -194,7 +194,7 @@ class _Today extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(context.t('{done} of {total} doses taken', {'done': taken, 'total': doses.length}), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              Text(context.t('{done} of {total} doses taken', {'done': taken, 'total': doses.length}), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               ProgressBar(taken / doses.length, color: const Color(0xFFE3BE6C), background: Colors.white24),
             ],

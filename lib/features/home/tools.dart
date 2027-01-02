@@ -9,6 +9,7 @@ import '../../core/widgets/adaptive.dart';
 import '../../shared/providers/settings_provider.dart';
 import '../accounts/accounts_screen.dart';
 import '../accounts/bank_account_provider.dart';
+import '../assistant/screens/assistant_screen.dart';
 import '../birthdays/birthday_provider.dart';
 import '../birthdays/birthdays_screen.dart';
 import '../bmi/bmi_screen.dart';
@@ -102,6 +103,7 @@ const _short = {
   'walking': 'Walking',
   'weight': 'Weight',
   'health_notes': 'Health Notes',
+  'hospitals': 'Hospitals',
   'emi': 'EMI',
   'gst': 'GST',
   'age': 'Age',
@@ -126,6 +128,7 @@ final List<AppTool> appTools = [
   AppTool('savings', 'Savings Tracker', ToolGroup.money, (_) => const SavingsScreen(), keywords: 'goal target'),
   AppTool('loans', 'Loan Details', ToolGroup.money, (_) => const LoansScreen(), keywords: 'emi bank debt'),
   AppTool('reports', 'Monthly Reports', ToolGroup.money, (_) => const ReportsScreen(), keywords: 'pdf chart summary'),
+  AppTool('hospitals', 'Hospital Finder', ToolGroup.health, (_) => const AssistantScreen(), keywords: 'doctor clinic pain fever emergency ambulance government nearby near me aspatri'),
   AppTool('bmi', 'BMI Calculator', ToolGroup.health, (_) => const BmiScreen(), keywords: 'body mass index height'),
   AppTool('water', 'Water Intake', ToolGroup.health, (_) => const WaterScreen(), keywords: 'drink glass'),
   AppTool('walking', 'Walking Counter', ToolGroup.health, (_) => const WalkingScreen(), keywords: 'steps pedometer distance'),

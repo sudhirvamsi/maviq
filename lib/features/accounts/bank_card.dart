@@ -77,7 +77,7 @@ class BankCard extends StatelessWidget {
                                     semanticsLabel: account.bank,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: text.titleMedium?.copyWith(color: ink, fontWeight: FontWeight.w700),
+                                    style: text.titleMedium?.copyWith(color: ink, fontWeight: FontWeight.w600),
                                   ),
                                 ),
                                 if (menu != null)
@@ -129,7 +129,7 @@ class BankCard extends StatelessWidget {
                                       fit: BoxFit.scaleDown,
                                       child: Text(
                                         balance == null ? '—' : context.watch<SettingsProvider>().currency.minor(balance),
-                                        style: TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w700),
+                                        style: TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w600),
                                       ),
                                     ),
                                   ],

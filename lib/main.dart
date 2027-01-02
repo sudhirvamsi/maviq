@@ -15,7 +15,10 @@ import 'shared/services/background.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(['Lexend'], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(['Plus Jakarta Sans'], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(['Lexend Exa'], await rootBundle.loadString('assets/fonts/OFL-LexendExa.txt'));
+    // The hospital list must be credited somewhere in the app.
+    yield const LicenseEntryWithLineBreaks(['OpenStreetMap'], 'Map and hospital data © OpenStreetMap contributors, available under the Open Database License (ODbL).\n\nhttps://www.openstreetmap.org/copyright');
   });
   await initializeDateFormatting();
   final prefs = await SharedPreferences.getInstance();

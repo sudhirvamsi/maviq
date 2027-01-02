@@ -90,7 +90,10 @@ class _BarsChartState extends State<BarsChart> {
                 getTooltipColor: (_) => scheme.inverseSurface,
                 fitInsideHorizontally: true,
                 fitInsideVertically: true,
-                getTooltipItem: (g, _, rod, i) => BarTooltipItem('${widget.bars[g.x].name == null ? '' : '${widget.bars[g.x].name}\n'}${widget.format(widget.bars[g.x].values[i])}', style.copyWith(color: scheme.onInverseSurface, fontWeight: FontWeight.w700)),
+                getTooltipItem: (g, _, rod, i) => BarTooltipItem(
+                  '${widget.bars[g.x].name == null ? '' : '${widget.bars[g.x].name}\n'}${widget.format(widget.bars[g.x].values[i])}',
+                  style.copyWith(color: scheme.onInverseSurface, fontWeight: FontWeight.w600),
+                ),
               ),
             ),
             barGroups: [

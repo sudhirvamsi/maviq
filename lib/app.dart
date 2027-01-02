@@ -451,7 +451,7 @@ class _NavBar extends StatelessWidget {
                                           // Bar labels stop growing before they would be cut off.
                                           textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
                                           style: Theme.of(context).textTheme.labelMedium
-                                              ?.copyWith(color: i == index ? scheme.primary : scheme.onSurfaceVariant, fontWeight: i == index ? FontWeight.w700 : FontWeight.w500),
+                                              ?.copyWith(color: i == index ? scheme.primary : scheme.onSurfaceVariant, fontWeight: i == index ? FontWeight.w600 : FontWeight.w500),
                                         ),
                                       ],
                                     ),

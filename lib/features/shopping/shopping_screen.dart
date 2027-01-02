@@ -89,7 +89,7 @@ class ShoppingScreen extends StatelessWidget {
               CountUp(
                 p.total / 100,
                 format: cur.format,
-                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
+                style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 10),
               ProgressBar(done / items.length, color: const Color(0xFFE3BE6C), background: Colors.white24),

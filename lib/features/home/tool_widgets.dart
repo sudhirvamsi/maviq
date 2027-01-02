@@ -327,7 +327,7 @@ class HubPage extends StatelessWidget {
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(16, 22, 16, 28 + MediaQuery.paddingOf(context).bottom),
                   children: [
-                    Text(context.t(group.title), style: text.displaySmall),
+                    Text(context.t(group.title), style: text.headlineMedium),
                     const SizedBox(height: 2),
                     Text(context.t(subtitle), style: text.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     const SizedBox(height: 20),

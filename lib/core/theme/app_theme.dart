@@ -21,6 +21,9 @@ abstract final class AppColors {
   static const series = [brand, gold, water, expense, plum, rose, slate, Color(0xFF7A8B3C), Color(0xFFB0713A), Color(0xFF5AA7A0)];
 }
 
+/// Titles only. A wide font, so it is set small and never bold.
+const titleFont = TextStyle(fontFamily: 'LexendExa', fontFamilyFallback: ['PlusJakartaSans'], fontWeight: FontWeight.w500, letterSpacing: -0.6);
+
 final _themes = <World, ThemeData>{};
 
 /// The look of one category.
@@ -59,18 +62,18 @@ ThemeData _build(World world) {
     outlineVariant: mix(0.15),
   );
   final radius = BorderRadius.circular(14);
-  final base = ThemeData(colorScheme: scheme, fontFamily: 'Lexend', scaffoldBackgroundColor: scheme.surface);
+  final base = ThemeData(colorScheme: scheme, fontFamily: 'PlusJakartaSans', scaffoldBackgroundColor: scheme.surface);
   final text = base.textTheme;
-  TextStyle? big(TextStyle? s) => s?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w700, letterSpacing: 0);
+  TextStyle? big(TextStyle? s, double size) => s?.merge(titleFont).copyWith(color: scheme.onSurface, fontSize: size);
   TextStyle? w(TextStyle? s, FontWeight weight, [double spacing = 0]) => s?.copyWith(fontWeight: weight, letterSpacing: spacing, color: scheme.onSurface);
   return base.copyWith(
     extensions: [style],
     textTheme: text.copyWith(
-      displaySmall: big(text.displaySmall),
-      headlineMedium: big(text.headlineMedium),
-      headlineSmall: big(text.headlineSmall),
-      titleLarge: w(text.titleLarge, FontWeight.w700),
-      titleMedium: w(text.titleMedium, FontWeight.w600),
+      displaySmall: big(text.displaySmall, 24),
+      headlineMedium: big(text.headlineMedium, 19),
+      headlineSmall: big(text.headlineSmall, 16.5),
+      titleLarge: big(text.titleLarge, 14.5),
+      titleMedium: w(text.titleMedium, FontWeight.w600, -0.1),
       titleSmall: w(text.titleSmall, FontWeight.w600),
     ),
     appBarTheme: AppBarTheme(
@@ -80,7 +83,7 @@ ThemeData _build(World world) {
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: big(text.titleLarge)?.copyWith(fontFamily: 'Lexend', fontSize: 24),
+      titleTextStyle: big(text.titleLarge, 15),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -101,7 +104,7 @@ ThemeData _build(World world) {
       style: FilledButton.styleFrom(
         minimumSize: const Size(64, 54),
         shape: const StadiumBorder(),
-        textStyle: const TextStyle(fontFamily: 'Lexend', fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 15.5, fontWeight: FontWeight.w600),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -117,7 +120,7 @@ ThemeData _build(World world) {
       backgroundColor: Colors.white,
       selectedColor: scheme.primary,
       labelStyle: TextStyle(
-        fontFamily: 'Lexend',
+        fontFamily: 'PlusJakartaSans',
         fontWeight: FontWeight.w600,
         color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? scheme.onPrimary : scheme.onSurface),
       ),
@@ -149,7 +152,7 @@ ThemeData _build(World world) {
       labelColor: scheme.onPrimary,
       unselectedLabelColor: scheme.onSurfaceVariant,
       splashBorderRadius: BorderRadius.circular(30),
-      labelStyle: const TextStyle(fontFamily: 'Lexend', fontWeight: FontWeight.w700, fontSize: 15),
+      labelStyle: const TextStyle(fontFamily: 'PlusJakartaSans', fontWeight: FontWeight.w600, fontSize: 14.5),
     ),
     dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
   );

@@ -10,6 +10,8 @@ import '../../core/database/app_database.dart';
 import '../../features/accounts/bank_account_provider.dart';
 import '../../features/accounts/bank_account_repository.dart';
 import '../../features/accounts/card_vault.dart';
+import '../../features/assistant/assistant_provider.dart';
+import '../../features/assistant/services/hospital_service.dart';
 import '../../features/birthdays/birthday_provider.dart';
 import '../../features/birthdays/birthday_repository.dart';
 import '../../features/budgets/budget_provider.dart';
@@ -71,6 +73,7 @@ class AppServices {
     AppLock? lock,
     BankInbox? inbox,
     SecretStore? secrets,
+    HospitalService? hospitals,
   }) : notifications = notifications ?? NotificationService(),
        lock = lock ?? AppLock(prefs),
        settings = SettingsProvider(prefs) {
@@ -104,7 +107,9 @@ class AppServices {
         remind();
       },
     );
-    walking = WalkingProvider(StepRepository(database), stepSource ?? StepSource(), profile, placeSource ?? PlaceSource());
+    final places = placeSource ?? PlaceSource();
+    walking = WalkingProvider(StepRepository(database), stepSource ?? StepSource(), profile, places);
+    assistant = AssistantProvider(prefs, places, hospitals ?? HospitalService(prefs));
     weights = WeightProvider(WeightRepository(database));
     healthNotes = HealthNoteProvider(HealthNoteRepository(database));
     calculations = CalculationProvider(CalculationRepository(database));
@@ -139,6 +144,7 @@ class AppServices {
   late final HealthProfileProvider profile;
   late final WaterProvider water;
   late final WalkingProvider walking;
+  late final AssistantProvider assistant;
   late final WeightProvider weights;
   late final HealthNoteProvider healthNotes;
   late final CalculationProvider calculations;
@@ -214,6 +220,7 @@ class AppServices {
     ChangeNotifierProvider.value(value: profile),
     ChangeNotifierProvider.value(value: water),
     ChangeNotifierProvider.value(value: walking),
+    ChangeNotifierProvider.value(value: assistant),
     ChangeNotifierProvider.value(value: weights),
     ChangeNotifierProvider.value(value: healthNotes),
     ChangeNotifierProvider.value(value: calculations),

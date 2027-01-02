@@ -97,7 +97,7 @@ class _Pages {
     final p = TextPainter(
       text: TextSpan(
         text: s,
-        style: TextStyle(fontFamily: 'Lexend', fontSize: size, color: color, fontWeight: weight),
+        style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: size, color: color, fontWeight: weight),
       ),
       textDirection: TextDirection.ltr,
       textAlign: align,

@@ -1,7 +1,7 @@
 name: maviq
 description: "MAVIQ: offline daily utility app for notes, money, health and calculators."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-version: 1.0.6+9
+version: 1.0.7+10
 
 environment:
   sdk: ^3.14.3
@@ -40,6 +40,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   collection: ^1.19.1
   in_app_update: ^5.0.0
+  http: ^1.7.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -52,12 +54,16 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/OFL.txt
+    - assets/fonts/OFL-LexendExa.txt
     - assets/icons/
     - assets/reminders/
   fonts:
-    - family: Lexend
+    - family: PlusJakartaSans
       fonts:
-        - asset: assets/fonts/Lexend.ttf
+        - asset: assets/fonts/PlusJakartaSans.ttf
+    - family: LexendExa
+      fonts:
+        - asset: assets/fonts/LexendExa.ttf
 
 flutter_launcher_icons:
   android: true

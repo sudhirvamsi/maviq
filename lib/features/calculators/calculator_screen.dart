@@ -159,7 +159,7 @@ class ResultCard extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(entries.first.value, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700)),
+                    child: Text(entries.first.value, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600)),
                   ),
                 ),
               ),
