@@ -8,6 +8,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/widgets/common.dart';
 import '../assistant/assistant_provider.dart';
 import '../assistant/assistant_texts.dart';
+import '../assistant/widgets/hospital_card.dart';
 import '../assistant/widgets/language_picker.dart';
 import 'sky_scene.dart';
 import 'weather.dart';
@@ -103,7 +104,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
     final low = days.map((d) => d.low).fold(99.0, math.min), high = days.map((d) => d.high).fold(-99.0, math.max);
     return [
       const SizedBox(height: 12),
-      if (p.place != null) Text(p.place!, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: style.titleMedium),
+      if (p.place != null) _Place(p.place!, style),
       FittedBox(
         fit: BoxFit.scaleDown,
         child: Text('${w.temperature.round()}°', style: style.displayLarge?.copyWith(fontSize: 96, fontWeight: FontWeight.w300, height: 1.15)),
@@ -202,7 +203,47 @@ class _WeatherScreenState extends State<WeatherScreen> {
         ),
       ),
       _Pane(child: Text(texts.note, style: style.bodyMedium)),
+      // Open-Meteo is free on the condition that it is named and linked beside its
+      // data. Kept quiet, but readable.
+      Center(
+        child: InkWell(
+          onTap: () => openOutside(context, Uri.parse('https://open-meteo.com/')),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Text('Open-Meteo.com', textDirection: TextDirection.ltr, style: style.bodySmall?.copyWith(fontSize: 10, color: Colors.white.withValues(alpha: 0.6))),
+          ),
+        ),
+      ),
     ];
+  }
+}
+
+/// The city in a row of its own, and the part of it below.
+class _Place extends StatelessWidget {
+  const _Place(this.name, this.style);
+
+  /// "Area, City", or only one of them.
+  final String name;
+  final TextTheme style;
+
+  @override
+  Widget build(BuildContext context) {
+    final cut = name.lastIndexOf(', '), city = cut < 0 ? name : name.substring(cut + 2);
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.location_on_rounded, size: 22),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(city, maxLines: 2, overflow: TextOverflow.ellipsis, style: style.headlineSmall),
+            ),
+          ],
+        ),
+        if (cut > 0) ...[const SizedBox(height: 2), Text(name.substring(0, cut), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: style.bodyMedium)],
+      ],
+    );
   }
 }
 

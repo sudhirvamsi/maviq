@@ -37,7 +37,9 @@ Map<String, Object?> forecast(DateTime from, {int code = 0, int? later, double f
     },
     'daily': {
       'time': [for (var i = 0; i < 7; i++) iso(DateTime(start.year, start.month, start.day + i)).substring(0, 10)],
-      'weather_code': [for (var i = 0; i < 7; i++) const [0, 3, 61, 95, 45, 2, 0][i]],
+      'weather_code': [
+        for (var i = 0; i < 7; i++) const [0, 3, 61, 95, 45, 2, 0][i],
+      ],
       'temperature_2m_max': [for (var i = 0; i < 7; i++) 29.0 + i % 3],
       'temperature_2m_min': [for (var i = 0; i < 7; i++) 19.0 - i % 3],
       'precipitation_probability_max': [for (var i = 0; i < 7; i++) i * 15],
@@ -86,7 +88,13 @@ void main() {
 
   test('every language has every text', () {
     final keys = weatherWords[ReplyLanguage.english]!.keys.toSet();
-    expect(keys, containsAll({for (final c in Care.values) ...[c.name, '${c.name}Older', '${c.name}Child'], for (final s in Sky.values) s.name}));
+    expect(
+      keys,
+      containsAll({
+        for (final c in Care.values) ...[c.name, '${c.name}Older', '${c.name}Child'],
+        for (final s in Sky.values) s.name,
+      }),
+    );
     for (final l in ReplyLanguage.choices) {
       final words = weatherWords[l]!;
       expect(words.keys.toSet(), keys, reason: l.name);
@@ -193,7 +201,14 @@ void main() {
       }
     }
 
-    Future<TestEnv> open(WidgetTester tester, Map<String, Object?> Function() sky, {Size size = const Size(400, 850), double text = 1, bool still = true, ReplyLanguage language = ReplyLanguage.english}) async {
+    Future<TestEnv> open(
+      WidgetTester tester,
+      Map<String, Object?> Function() sky, {
+      Size size = const Size(400, 850),
+      double text = 1,
+      bool still = true,
+      ReplyLanguage language = ReplyLanguage.english,
+    }) async {
       tester.view
         ..physicalSize = size
         ..devicePixelRatio = 1;
@@ -245,11 +260,22 @@ void main() {
 
     for (final (code, feels) in const [(0, 41.0), (3, 27.0), (45, 9.0), (63, 24.0), (95, 25.0), (73, -3.0)]) {
       testWidgets('code $code fits a small phone with large text, and moves', (tester) async {
-        await open(tester, () => forecast(DateTime.now(), code: code, feels: feels, day: code != 3), size: const Size(320, 600), text: 1.5, still: false, language: ReplyLanguage.tamil);
+        await open(
+          tester,
+          () => forecast(DateTime.now(), code: code, feels: feels, day: code != 3),
+          size: const Size(320, 600),
+          text: 1.5,
+          still: false,
+          language: ReplyLanguage.tamil,
+        );
         await tester.ensureVisible(find.byIcon(Icons.my_location_rounded));
         await tester.pump(const Duration(milliseconds: 300));
         await tester.tap(find.byIcon(Icons.my_location_rounded));
         await settle(tester);
+        tester.state<ScrollableState>(find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first).position.jumpTo(0);
+        await tester.pump();
+        expect(find.text('Hyderabad'), findsOneWidget, reason: 'the city has its own row');
+        expect(tester.getTopLeft(find.text('Necklace Road')).dy, greaterThanOrEqualTo(tester.getBottomLeft(find.text('Hyderabad')).dy));
         final painter = tester.widgetList<CustomPaint>(find.byType(CustomPaint)).map((c) => c.painter).whereType<SkyPainter>().firstWhere((s) => s.sky == Sky.of(code));
         final before = painter.seconds.value;
         await tester.pump(const Duration(seconds: 1));
@@ -259,6 +285,8 @@ void main() {
           await tester.pump(const Duration(milliseconds: 100));
         }
         expect(find.text(const WeatherTexts(ReplyLanguage.tamil).note), findsOneWidget);
+        await tester.scrollUntilVisible(find.text('Open-Meteo.com'), 200, scrollable: find.byType(Scrollable).first);
+        expect(find.text('Open-Meteo.com'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -291,6 +319,39 @@ void main() {
       });
     }
 
+    testWidgets('pulling Home down reads everything again', (tester) async {
+      var asked = 0;
+      final env = (await tester.runAsync(
+        () => createEnv(
+          noIsolate: true,
+          web: MockClient((_) async {
+            asked++;
+            return answer(forecast(DateTime.now()));
+          }),
+        ),
+      ))!;
+      addTearDown(env.close);
+      await tester.runAsync(env.services.weather.allow);
+      await tester.pumpWidget(MaviqApp(services: env.services, showSplash: false));
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 2));
+      final before = asked;
+      var loaded = 0;
+      env.services.transactions.addListener(() => loaded++);
+      final top = tester.getTopLeft(find.byTooltip('Search all tools'));
+      await tester.fling(find.text('Balance this month'), const Offset(0, 350), 1200);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(RefreshProgressIndicator), findsOneWidget);
+      expect(tester.getTopLeft(find.byTooltip('Search all tools')), top, reason: 'the top stays');
+      for (var i = 0; i < 4; i++) {
+        await settle(tester);
+      }
+      expect(asked, before + 1);
+      expect(loaded, greaterThan(0));
+      expect(find.byType(RefreshProgressIndicator), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('the corner of Home moves once there is weather', (tester) async {
       final env = (await tester.runAsync(() => createEnv(noIsolate: true, web: MockClient((_) async => answer(forecast(DateTime.now(), code: 61))))))!;
       addTearDown(env.close);
@@ -317,7 +378,14 @@ void main() {
       for (final sky in Sky.values) {
         for (final night in [true, false]) {
           final seconds = ValueNotifier<double>(3);
-          await tester.pumpWidget(Center(child: CustomPaint(size: const Size.square(40), painter: SkyIconPainter(seconds, sky, night: night))));
+          await tester.pumpWidget(
+            Center(
+              child: CustomPaint(
+                size: const Size.square(40),
+                painter: SkyIconPainter(seconds, sky, night: night),
+              ),
+            ),
+          );
           for (var t = 0.0; t < 12; t += 0.25) {
             seconds.value = t;
             await tester.pump();

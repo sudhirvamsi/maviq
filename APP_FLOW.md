@@ -95,7 +95,7 @@ Code: `lib/app.dart`
 
 | Tab | What it shows |
 |---|---|
-| **Home** | The weather now in the top corner (the top line stays while the rest scrolls), month balance with the share spent, Add expense / Add income, Add due date, New note, bank accounts, Hospital Finder, four tools from each group, upcoming payments and reminders, favourites, recently used tools, recent notes |
+| **Home** | The weather now in the top corner (the top line stays while the rest scrolls; pulling down reads everything again), month balance with the share spent, Add expense / Add income, Add due date, New note, bank accounts, Hospital Finder, four tools from each group, upcoming payments and reminders, favourites, recently used tools, recent notes |
 | **Daily Life** | To-do, notes, shopping, birthdays, medicine |
 | **Money** | Bank balance, this month's credits and debits, upcoming EMIs, recent transactions, spending, all money tools |
 | **Health** | Today's steps and water, all health tools |
@@ -353,7 +353,7 @@ Android may delay these tasks to save battery.
 - The name of the start and end place is looked up through the phone's own geocoding service, which receives those coordinates.
 - The Hospital Finder sends the rounded location to OpenStreetMap (Overpass), after the user agrees. The complaint is matched to a kind of hospital on the phone and is not sent. The last list is kept for use without internet.
 - On the first visit the opening screen says what the location is for and asks for it once. Whoever refuses can allow it later on the weather screen.
-- The weather sends the location, rounded to about 1 km, to Open-Meteo after the user agrees, at most every half hour while the app is used. The last forecast is kept. Open-Meteo is credited under About App > Open-source licences.
+- The weather sends the location, rounded to about 1 km, to Open-Meteo after the user agrees, at most every half hour while the app is used. The last forecast is kept. Open-Meteo is named in small print at the end of the weather page and under About App > Open-source licences.
 - When the app is opened on Android, Google Play is asked whether a newer version is available. If so, its update page is shown.
 
 Everything else works offline.

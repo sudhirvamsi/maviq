@@ -17,6 +17,7 @@ import '../../core/widgets/logo.dart';
 import '../../core/widgets/motion_widgets.dart';
 import '../../shared/providers/favorites_provider.dart';
 import '../../shared/providers/settings_provider.dart';
+import '../../shared/services/app_services.dart';
 import '../accounts/accounts_screen.dart';
 import '../assistant/widgets/feature_card.dart';
 import '../birthdays/birthday_provider.dart';
@@ -41,6 +42,14 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _scrolled = ValueNotifier<double>(0);
+
+  /// Reads everything again: saved data, new bank messages and the weather.
+  Future<void> _refresh() async {
+    final s = context.read<AppServices>();
+    // A slow connection goes on in the background without holding up the page.
+    final weather = s.weather.refresh(force: true).timeout(const Duration(seconds: 8), onTimeout: () {});
+    await Future.wait([s.loadAll(), s.detection.check(), weather]);
+  }
 
   @override
   void dispose() {
@@ -127,41 +136,49 @@ class _HomePageState extends State<HomePage> {
                 if (n.depth == 0 && n.metrics.axis == Axis.vertical) _scrolled.value = (n.metrics.pixels / 28).clamp(0.0, 1.0);
                 return false;
               },
-              child: CustomScrollView(
-                slivers: [
-                  // Stays in place while the rest scrolls beneath it.
-                  PinnedHeaderSliver(
-                    child: TopGlass(
-                      scrolled: _scrolled,
-                      child: Padding(padding: EdgeInsets.fromLTRB(side, safe.top + 14, side, 10), child: top),
+              child: RefreshIndicator(
+                // Comes out from under the line that stays in place.
+                edgeOffset: safe.top + 74,
+                onRefresh: _refresh,
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  // Android's stretch at the ends would pull the top line along.
+                  scrollBehavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
+                  slivers: [
+                    // Stays in place while the rest scrolls beneath it.
+                    PinnedHeaderSliver(
+                      child: TopGlass(
+                        scrolled: _scrolled,
+                        child: Padding(padding: EdgeInsets.fromLTRB(side, safe.top + 14, side, 10), child: top),
+                      ),
                     ),
-                  ),
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(side, 8, side, 28 + safe.bottom),
-                    sliver: SliverList.list(
-                      children: [
-                        // Unfolded: the dashboard reads as two columns, not a stretched one.
-                        if (c.maxWidth >= 620)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: first),
-                              ),
-                              const SizedBox(width: 20),
-                              Expanded(
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: second),
-                              ),
-                            ],
-                          )
-                        else ...[
-                          ...first,
-                          ...second,
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(side, 8, side, 28 + safe.bottom),
+                      sliver: SliverList.list(
+                        children: [
+                          // Unfolded: the dashboard reads as two columns, not a stretched one.
+                          if (c.maxWidth >= 620)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: first),
+                                ),
+                                const SizedBox(width: 20),
+                                Expanded(
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: second),
+                                ),
+                              ],
+                            )
+                          else ...[
+                            ...first,
+                            ...second,
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },
@@ -255,18 +272,27 @@ class _SpentRing extends StatelessWidget {
           tween: Tween(begin: 0, end: share.clamp(0.0, 1.0)),
           duration: Motion.off(context) ? Duration.zero : const Duration(milliseconds: 1100),
           curve: Curves.easeInOutCubic,
-          builder: (_, value, child) => CustomPaint(painter: _RingPainter(value, empty: income == 0 && expense == 0), child: child),
+          builder: (_, value, child) => CustomPaint(
+            painter: _RingPainter(value, empty: income == 0 && expense == 0),
+            child: child,
+          ),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: FittedBox(
               child: income > 0
                   ? Column(
                       children: [
-                        Text(percent, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700, height: 1.1)),
+                        Text(
+                          percent,
+                          style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700, height: 1.1),
+                        ),
                         Text(context.t('spent'), style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.1)),
                       ],
                     )
-                  : const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.account_balance_wallet_rounded, color: Colors.white)),
+                  : const Padding(
+                      padding: EdgeInsets.all(8),
+                      child: Icon(Icons.account_balance_wallet_rounded, color: Colors.white),
+                    ),
             ),
           ),
         ),
@@ -341,7 +367,10 @@ class _MoneyTile extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(amount, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Color(0xFF14213D))),
+                    child: Text(
+                      amount,
+                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Color(0xFF14213D)),
+                    ),
                   ),
                 ),
               ],
@@ -364,7 +393,11 @@ class _MoneyTile extends StatelessWidget {
                       children: [
                         Icon(Icons.add_circle_rounded, size: 20, color: color),
                         const SizedBox(width: 6),
-                        Text(action, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color)),
+                        Text(
+                          action,
+                          maxLines: 1,
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color),
+                        ),
                       ],
                     ),
                   ),
